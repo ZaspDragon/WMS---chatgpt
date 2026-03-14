@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QR Legends | Warehouse Dashboard</title>
+  <meta name="description" content="QR Legends warehouse management dashboard powered by local JSON data for GitHub Pages." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">QR-powered warehouse ops</p>
+      <h1>QR Legends</h1>
+      <p class="subtitle">A GitHub Pages-ready warehouse dashboard built from your backup files.</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn primary" href="#inventory">Open inventory</a>
+      <a class="btn" href="#raw-data">Raw data</a>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero card">
+      <div>
+        <h2>Warehouse snapshot</h2>
+        <p>This app reads your JSON files directly from the <code>/data</code> folder, so it works on GitHub Pages without a server.</p>
+      </div>
+      <div id="summaryCards" class="summary-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="filters card">
+      <div class="filter-row">
+        <div>
+          <label for="globalSearch">Global search</label>
+          <input id="globalSearch" type="search" placeholder="Search item number, name, location, employee, company..." />
+        </div>
+        <div>
+          <label for="companyFilter">Company</label>
+          <select id="companyFilter">
+            <option value="">All companies</option>
+          </select>
+        </div>
+        <div>
+          <label for="statusFilter">Inventory status</label>
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs" aria-label="Sections">
+      <a href="#inventory" class="tab active">Inventory</a>
+      <a href="#companies" class="tab">Companies</a>
+      <a href="#employees" class="tab">Employees</a>
+      <a href="#freight" class="tab">Freight</a>
+      <a href="#activity" class="tab">Activity</a>
+      <a href="#raw-data" class="tab">Raw data</a>
+    </nav>
+
+    <section id="inventory" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>Inventory items</h2>
+          <p>Searchable list of all tracked inventory records from <code>inventory_items.json</code>.</p>
+        </div>
+        <span id="inventoryCount" class="pill"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Item #</th>
+              <th>Company</th>
+              <th>Qty</th>
+              <th>Status</th>
+              <th>Location</th>
+              <th>Last updated</th>
+            </tr>
+          </thead>
+          <tbody id="inventoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="companies" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>Companies & plans</h2>
+          <p>Subscription overview combining <code>companies.json</code> and <code>subscriptions.json</code>.</p>
+        </div>
+      </div>
+      <div id="companyCards" class="company-grid"></div>
+    </section>
+
+    <section id="employees" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>Employees</h2>
+          <p>User records from <code>employees.json</code>.</p>
+        </div>
+        <span id="employeeCount" class="pill"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Department</th>
+              <th>Company</th>
+              <th>Email</th>
+              <th>Employee ID</th>
+            </tr>
+          </thead>
+          <tbody id="employeeBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="freight" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>Freight & receiver QR records</h2>
+          <p>Inbound delivery processing and receiver badge info.</p>
+        </div>
+      </div>
+      <div class="split-grid">
+        <div>
+          <h3>Freight deliveries</h3>
+          <div class="table-wrap compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>Delivery</th>
+                  <th>PO</th>
+                  <th>Status</th>
+                  <th>Received by</th>
+                  <th>Arrival</th>
+                </tr>
+              </thead>
+              <tbody id="freightBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Receiver QRs</h3>
+          <div class="table-wrap compact">
+            <table>
+              <thead>
+                <tr>
+                  <th>Receiver</th>
+                  <th>Department</th>
+                  <th>Can receive freight</th>
+                  <th>Created</th>
+                </tr>
+              </thead>
+              <tbody id="receiverBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="activity" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>Activity snapshots</h2>
+          <p>System notifications, product tracking events, and performance metrics.</p>
+        </div>
+      </div>
+      <div class="split-grid">
+        <div>
+          <h3>Notifications</h3>
+          <div id="notificationList" class="stack-list"></div>
+        </div>
+        <div>
+          <h3>Performance metrics</h3>
+          <div id="metricCards" class="mini-grid"></div>
+        </div>
+      </div>
+      <div class="section-head lower-gap">
+        <div>
+          <h3>Product tracking</h3>
+          <p>Recent product/QR activity pulled from <code>product_tracking.json</code>.</p>
+        </div>
+      </div>
+      <div class="table-wrap compact">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Product</th>
+              <th>User</th>
+              <th>Timestamp</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="trackingBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="raw-data" class="card section-block">
+      <div class="section-head">
+        <div>
+          <h2>Raw data explorer</h2>
+          <p>Quick peek at the source JSON files included in the repo.</p>
+        </div>
+      </div>
+      <div id="rawDataGrid" class="mini-grid"></div>
+    </section>
+  </main>
+
+  <template id="emptyRowTemplate">
+    <tr><td colspan="7" class="empty">No matching data found.</td></tr>
+  </template>
+
+  <script src="./app.js"></script>
+</body>
+</html>
